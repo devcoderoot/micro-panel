@@ -1,0 +1,40 @@
+{{define "content"}}{{$v := .CacheSet}}
+<div class="mx-auto max-w-3xl">
+  <p class="text-sm"><a class="link" href="/services">&larr; {{T "svc.title"}}</a></p>
+  <h1 class="h-page mt-2">{{if eq $v.Key "redis"}}Redis{{else}}Memcached{{end}} settings</h1>
+  <p class="mt-1.5 text-sm text-muted-foreground">The settings the panel manages in <code class="font-mono">{{$v.ConfigFile}}</code>. Saving restarts {{$v.Unit}}.</p>
+  {{if $v.Error}}<div role="alert" class="alert-error mt-5"><span>{{$v.Error}}</span></div>{{end}}
+  <form method="post" action="/services/{{$v.Key}}/settings" class="ui-card card mt-6 p-6" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+      <div>
+        <label for="c-port" class="label">Listen port</label>
+        <input id="c-port" name="port" value="{{$v.Port}}" class="ui-input field font-mono" inputmode="numeric" required>
+        <p class="hint">The port clients connect to (1–65535).</p>
+      </div>
+      <div>
+        <label for="c-bind" class="label">Listen address</label>
+        <input id="c-bind" name="bind" value="{{$v.Bind}}" class="ui-input field font-mono" required>
+        <p class="hint">Use 127.0.0.1 for local access only.</p>
+      </div>
+      <div>
+        <label for="c-memory" class="label">Memory limit</label>
+        <input id="c-memory" name="memory" value="{{$v.Memory}}" class="ui-input field font-mono" required>
+        <p class="hint">A number, optionally followed by a unit such as mb or gb.</p>
+      </div>
+      <div>
+        <span class="label">Service unit</span>
+        <p class="mt-1 font-mono text-sm">{{$v.Unit}}</p>
+      </div>
+    </div>
+    <div role="note" class="alert-warn mt-6">
+      <svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>
+      <span>Saving rewrites the three directives above and restarts the service. Applications using the old port need to be updated too.</span>
+    </div>
+    <div class="mt-5 flex items-center gap-3">
+      <button class="ui-btn btn-primary">Save settings</button>
+      <a class="ui-btn btn-secondary" href="/services">Cancel</a>
+    </div>
+  </form>
+</div>
+{{end}}

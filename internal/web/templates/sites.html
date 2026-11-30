@@ -1,0 +1,48 @@
+{{define "content"}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="h-page">{{T "sites.title"}}</h1>
+    <p class="mt-1 text-sm text-muted-foreground">{{T "sites.sub"}}</p>
+  </div>
+  {{if .Admin}}<a class="ui-btn btn-primary" href="/sites/new">
+    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    {{T "sites.new"}}
+  </a>{{end}}
+</div>
+{{if .Error}}
+<div role="alert" class="alert-error mb-6">
+  <svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+  <span>{{.Error}}</span>
+</div>
+{{end}}
+{{if .Sites}}
+<div class="table-wrap">
+  <table class="tbl">
+    <thead><tr><th>{{T "sites.col.name"}}</th><th>{{T "sites.col.type"}}</th><th class="hidden sm:table-cell">{{T "sites.col.hosts"}}</th><th class="hidden lg:table-cell">{{T "sites.col.detail"}}</th><th class="hidden sm:table-cell"></th></tr></thead>
+    <tbody>
+    {{range .Sites}}
+      <tr>
+        <td class="font-medium"><a class="link break-all" href="/sites/{{.Name}}">{{.Name}}</a><div class="text-muted-foreground mt-0.5 text-xs font-normal sm:hidden">{{range $i, $h := .Hostnames}}{{if $i}}, {{end}}{{$h}}{{end}}</div></td>
+        <td><div class="flex flex-wrap gap-1"><span class="badge-gray">{{T (printf "kind.%s" .Kind)}}</span>{{if .TLS}}<span class="badge-teal">{{T "sites.https"}}</span>{{end}}</div></td>
+        <td class="text-muted-foreground hidden sm:table-cell">{{range .Hostnames}}<div>{{.}}</div>{{end}}</td>
+        <td class="text-muted-foreground hidden lg:table-cell">{{.Detail}}</td>
+        <td class="hidden sm:table-cell">
+          <div class="flex items-center justify-end">
+            <a class="btn-secondary px-3 py-1.5" href="/sites/{{.Name}}">{{T "sites.manage"}}
+              <svg viewBox="0 0 20 20" class="ml-1.5 size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+            </a>
+          </div>
+        </td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+{{else if not .Error}}
+<div class="ui-card card p-10 text-center">
+  <p class="font-medium">{{T "sites.empty"}}</p>
+  <p class="hint">{{T "sites.empty.hint"}}</p>
+</div>
+{{end}}
+
+{{end}}

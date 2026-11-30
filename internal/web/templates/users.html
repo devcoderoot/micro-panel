@@ -1,0 +1,144 @@
+{{define "content"}}
+{{$v := .Users}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="h-page">{{T "users.title"}}</h1>
+    <p class="mt-1 max-w-2xl text-sm text-muted-foreground">{{T "users.sub"}}</p>
+  </div>
+  <span class="badge-gray">{{T "users.count" (len $v.Users) $v.Max}}</span>
+</div>
+{{if $v.Error}}<div role="alert" class="alert-error mb-6"><span>{{$v.Error}}</span></div>{{end}}
+
+{{/* What each role allows, once for the whole page instead of beside every choice. */}}
+<section class="mb-6 grid gap-3 sm:grid-cols-3" aria-label="{{T "users.roles.heading"}}">
+  <div class="ui-card card p-4"><p class="flex items-center gap-2 text-sm font-semibold"><span class="badge-gray">{{T "users.role.view"}}</span></p><p class="mt-2 text-sm text-muted-foreground">{{T "users.role.view.d"}}</p></div>
+  <div class="ui-card card p-4"><p class="flex items-center gap-2 text-sm font-semibold"><span class="badge-teal">{{T "users.role.manage"}}</span></p><p class="mt-2 text-sm text-muted-foreground">{{T "users.role.manage.d"}}</p></div>
+  <div class="ui-card card p-4"><p class="flex items-center gap-2 text-sm font-semibold"><span class="badge-amber">{{T "users.role.full"}}</span></p><p class="mt-2 text-sm text-muted-foreground">{{T "users.role.full.d"}}</p></div>
+</section>
+
+{{/* Adding a user is closed once there are users, so the list comes first; with no user yet it is open. */}}
+<details class="ui-card card mb-6 group" {{if not $v.Users}}open{{end}}>
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
+    <span class="flex items-center gap-3">
+      <span class="inline-flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><span class="block font-semibold">{{T "users.new.title"}}</span><span class="block text-sm text-muted-foreground">{{T "users.new.sub" $v.Min}}</span></span>
+    </span>
+    <svg class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+  </summary>
+  <form method="post" action="/users/create" class="grid gap-4 border-t border-border p-5 sm:grid-cols-3" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div>
+      <label for="new-name" class="ui-label label">{{T "users.name"}}</label>
+      <input id="new-name" name="name" class="ui-input field font-mono" maxlength="32" pattern="[a-z][a-z0-9_\-]{2,31}" required spellcheck="false" autocapitalize="none">
+      <p class="hint">{{T "users.name.hint"}}</p>
+    </div>
+    <div>
+      <label for="new-pw" class="ui-label label">{{T "users.password"}}</label>
+      <input id="new-pw" name="password" type="password" class="ui-input field" autocomplete="new-password" minlength="{{$v.Min}}" maxlength="256" required>
+    </div>
+    <div>
+      <label for="new-again" class="ui-label label">{{T "users.again"}}</label>
+      <input id="new-again" name="again" type="password" class="ui-input field" autocomplete="new-password" minlength="{{$v.Min}}" maxlength="256" required>
+    </div>
+    <div class="sm:col-span-3"><button class="ui-btn btn-primary">{{T "users.new.btn"}}</button></div>
+  </form>
+</details>
+
+{{if not $v.Users}}
+<div class="ui-card card p-10 text-center"><p class="font-medium">{{T "users.empty"}}</p><p class="hint">{{T "users.empty.d"}}</p></div>
+{{end}}
+
+{{/* One closed row per user: name, state and websites at a glance. Opening it shows the settings in groups. */}}
+<div class="space-y-3">
+{{range $u := $v.Users}}
+<details class="ui-card card group" id="user-{{$u.Name}}">
+  <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full font-semibold {{if $u.Disabled}}bg-muted text-muted-foreground{{else}}bg-primary/10 text-primary{{end}}" aria-hidden="true">{{$u.Initial}}</span>
+    <span class="min-w-0 flex-1">
+      <span class="flex flex-wrap items-center gap-2">
+        <span class="font-mono font-semibold">{{$u.Name}}</span>
+        {{if $u.Disabled}}<span class="badge-gray">{{T "users.state.disabled"}}</span>{{else}}<span class="badge-teal">{{T "users.state.on"}}</span>{{end}}
+        {{if $u.TwoStep}}<span class="badge-gray">{{T "users.2fa.on"}}</span>{{end}}
+        {{if $u.PMA}}<span class="badge-gray">{{T "users.pma.badge"}}</span>{{end}}
+      </span>
+      <span class="mt-1 block truncate text-sm text-muted-foreground">{{if $u.Sites}}{{range $i, $s := $u.Sites}}{{if $i}} · {{end}}{{$s.Name}} ({{T (printf "users.role.%s" $s.Role)}}){{end}}{{else}}{{T "users.sites.zero"}}{{end}}</span>
+    </span>
+    <span class="flex shrink-0 items-center gap-2 text-sm font-medium text-muted-foreground"><span class="hidden sm:inline">{{T "users.open"}}</span><svg class="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg></span>
+  </summary>
+
+  <div class="grid gap-6 border-t border-border p-4 sm:p-5 lg:grid-cols-5">
+    {{/* Websites and roles: each choice starts at the role saved now. */}}
+    <form method="post" action="/users/sites" class="lg:col-span-3">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="name" value="{{$u.Name}}">
+      <h3 class="h-section">{{T "users.sites.heading"}}</h3>
+      {{if $v.Sites}}
+      <div class="mt-3 divide-y divide-border rounded-lg border border-border">
+        {{range $site := $v.Sites}}{{$role := $u.RoleOn $site}}
+        <div class="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
+          <span class="min-w-0 truncate font-mono text-[13px] font-medium">{{$site}}</span>
+          <select name="site.{{$site}}" class="ui-input field !mt-0 w-40" aria-label="{{T "users.sites.role.for" $site}}">
+            <option value=""{{if eq $role ""}} selected{{end}}>{{T "users.role.none"}}</option>
+            <option value="view"{{if eq $role "view"}} selected{{end}}>{{T "users.role.view"}}</option>
+            <option value="manage"{{if eq $role "manage"}} selected{{end}}>{{T "users.role.manage"}}</option>
+            <option value="full"{{if eq $role "full"}} selected{{end}}>{{T "users.role.full"}}</option>
+          </select>
+        </div>
+        {{end}}
+      </div>
+      <button class="ui-btn btn-primary mt-4">{{T "users.sites.save"}}</button>
+      {{else}}<p class="hint">{{T "users.sites.none"}}</p>{{end}}
+    </form>
+
+    <div class="space-y-6 lg:col-span-2">
+      {{/* Sign-in: a new password, and the second step when it is on. */}}
+      <section>
+        <h3 class="h-section">{{T "users.security.heading"}}</h3>
+        <form method="post" action="/users/password" class="mt-3 space-y-2" autocomplete="off">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="name" value="{{$u.Name}}">
+          <input name="password" type="password" class="ui-input field !mt-0" autocomplete="new-password" minlength="{{$v.Min}}" maxlength="256" placeholder="{{T "users.password.new"}}" required aria-label="{{T "users.password.new"}}">
+          <input name="again" type="password" class="ui-input field !mt-0" autocomplete="new-password" minlength="{{$v.Min}}" maxlength="256" placeholder="{{T "users.again"}}" required aria-label="{{T "users.again"}}">
+          <button class="ui-btn btn-secondary">{{T "users.reset.btn"}}</button>
+        </form>
+        {{if $u.TwoStep}}
+        <form method="post" action="/users/2fa-off" class="mt-3"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="name" value="{{$u.Name}}"><button class="ui-btn btn-secondary">{{T "users.2fa.off.btn"}}</button></form>
+        {{end}}
+      </section>
+
+      {{/* Access: whether the account may sign in, and the database browser. */}}
+      <section>
+        <h3 class="h-section">{{T "users.state.heading"}}</h3>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {{if $u.Disabled}}
+          <form method="post" action="/users/enable"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="name" value="{{$u.Name}}"><button class="ui-btn btn-secondary">{{T "users.enable.btn"}}</button></form>
+          {{else}}
+          <form method="post" action="/users/disable"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="name" value="{{$u.Name}}"><button class="ui-btn btn-secondary">{{T "users.disable.btn"}}</button></form>
+          {{end}}
+          <form method="post" action="/users/pma">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="name" value="{{$u.Name}}">
+            {{if $u.PMA}}<input type="hidden" name="on" value="0"><button class="ui-btn btn-secondary">{{T "users.pma.off.btn"}}</button>
+            {{else}}<input type="hidden" name="on" value="1"><button class="ui-btn btn-secondary">{{T "users.pma.on.btn"}}</button>{{end}}
+          </form>
+        </div>
+        <p class="hint">{{T "users.pma.hint"}}</p>
+      </section>
+
+      {{/* Removing is the one action that cannot be undone, so it is kept apart and asks for the name. */}}
+      <section class="rounded-lg border border-destructive/40 p-4">
+        <h3 class="h-section text-destructive">{{T "users.danger.heading"}}</h3>
+        <form method="post" action="/users/remove" class="mt-3 space-y-2">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="name" value="{{$u.Name}}">
+          <label for="rm-{{$u.Name}}" class="ui-label label">{{T "users.remove.type" $u.Name}}</label>
+          <input id="rm-{{$u.Name}}" name="confirm" class="ui-input field !mt-0 font-mono" autocomplete="off" spellcheck="false" required>
+          <button class="ui-btn btn-danger">{{T "users.remove.btn"}}</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</details>
+{{end}}
+</div>
+{{end}}

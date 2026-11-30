@@ -1,0 +1,85 @@
+{{define "content"}}
+{{$m := .Mail}}
+<div class="mb-6">
+  <h1 class="h-page">{{T "mail.title"}}</h1>
+  <p class="mt-1 text-sm text-muted-foreground">{{T "mail.sub"}}</p>
+</div>
+{{if $m.Error}}<div role="alert" class="alert-error mb-6"><span>{{$m.Error}}</span></div>{{end}}
+
+{{if not $m.On}}
+<form method="post" action="/email/enable" class="ui-card card p-6" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h2 class="h-section">{{T "mail.off.title"}}</h2>
+      <p class="mt-1 text-sm text-muted-foreground">{{T "mail.off.desc"}}</p>
+    </div>
+    <span class="badge-gray">{{T "sec.f2b.off"}}</span>
+  </div>
+  <div class="mt-5 flex flex-wrap items-end gap-3">
+    <div class="min-w-64 max-w-md flex-1">
+      <label for="mail-host" class="ui-label label">{{T "mail.host"}}</label>
+      <input id="mail-host" name="host" class="ui-input field font-mono" value="{{$m.Host}}" maxlength="253" placeholder="mail.example.com" spellcheck="false" autocapitalize="none" required>
+    </div>
+    <button class="ui-btn btn-primary">{{T "mail.enable"}}</button>
+  </div>
+  <p class="hint">{{T "mail.host.hint" (or $m.ServerIP "–")}}</p>
+  <p class="hint">{{T "mail.ports" "25, 465, 587, 993"}}</p>
+</form>
+{{else}}
+<section class="ui-card card p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h2 class="h-section">{{$m.Host}}</h2>
+      <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        {{range $m.Svc}}<span>{{.Name}}: {{if .Up}}<span class="badge-teal">{{T "mail.svc.up"}}</span>{{else}}<span class="badge-amber">{{T "mail.svc.down"}}</span>{{end}}</span>{{end}}
+      </p>
+    </div>
+    <span>{{if $m.Stopped}}<span class="badge-amber">{{T "mail.svc.down"}}</span>{{else}}<span class="badge-teal">{{T "mail.on.badge"}}</span>{{end}}</span>
+  </div>
+  {{if $m.Stopped}}<p class="alert-warn mt-4">{{T "mail.stopped"}}</p>{{end}}
+  <div class="mt-5 rounded-lg border border-border p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-sm font-semibold">{{T "mail.cert.title"}}</h3>
+      {{if eq $m.Cert.Mode "letsencrypt"}}<span class="badge-teal">{{T "mail.cert.le"}}</span>{{else}}<span class="badge-amber">{{T "mail.cert.self"}}</span>{{end}}
+    </div>
+    {{if eq $m.Cert.Mode "letsencrypt"}}
+    <p class="mt-2 text-sm text-muted-foreground">{{T "mail.cert.days" $m.Cert.Days}}{{if $m.Cert.Issuer}} · {{$m.Cert.Issuer}}{{end}}</p>
+    {{else}}<p class="alert-warn mt-3">{{T "mail.tls.note" $m.Host}}</p>{{end}}
+    <form method="post" action="/email/ssl" class="mt-3"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="ui-btn btn-secondary">{{if eq $m.Cert.Mode "letsencrypt"}}{{T "mail.cert.renew"}}{{else}}{{T "mail.cert.get"}}{{end}}</button></form>
+    <p class="hint">{{T "mail.cert.hint" $m.Host (or $m.ServerIP "–")}}</p>
+  </div>
+  <details class="mt-4 rounded-lg border border-border">
+    <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-rose-700 dark:text-rose-400">{{T "mail.off.title2"}}</summary>
+    <div class="border-t border-border p-4">
+      <p class="alert-warn">{{T "mail.off.warn"}}</p>
+      <form method="post" action="/email/disable" class="mt-4"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="ui-btn btn-secondary">{{T "mail.disable"}}</button></form>
+    </div>
+  </details>
+</section>
+
+<section class="ui-card card mt-4 p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h2 class="h-section">{{T "mail.web.title"}}</h2>
+      <p class="mt-1 text-sm text-muted-foreground">{{T "mail.web.sub"}}</p>
+    </div>
+    <span>{{if $m.Webmail.On}}<span class="badge-teal">{{T "mail.on.badge"}}</span>{{else}}<span class="badge-gray">{{T "sec.f2b.off"}}</span>{{end}}</span>
+  </div>
+  {{if $m.Webmail.On}}
+  <p class="mt-4 text-sm"><a class="link font-mono" href="{{$m.WebURL}}" target="_blank" rel="noopener noreferrer">{{$m.WebURL}}</a></p>
+  <p class="hint">{{T "mail.web.idle"}}</p>
+  <form method="post" action="/email/webmail" class="mt-4"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="on" value="0"><button class="ui-btn btn-secondary">{{T "mail.web.off"}}</button></form>
+  {{else}}
+  <form method="post" action="/email/webmail" class="mt-4"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="on" value="1"><button class="ui-btn btn-primary">{{T "mail.web.on"}}</button></form>
+  <p class="hint">{{T "mail.web.note"}}</p>
+  {{end}}
+</section>
+
+<section class="ui-card card mt-4 p-6">
+  <h2 class="h-section">{{T "mail.sites.title"}}</h2>
+  <p class="mt-1 text-sm text-muted-foreground">{{T "mail.sites.desc"}}</p>
+  <a class="btn-secondary mt-4 inline-flex" href="/">{{T "mail.sites.go"}}</a>
+</section>
+{{end}}
+{{end}}

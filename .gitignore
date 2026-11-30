@@ -1,0 +1,35 @@
+# build output and tools
+/bin/
+*.exe
+*.test
+node_modules/
+
+# editors and local files
+.vscode/
+.idea/
+*.log
+.env
+.env.*
+*.pem
+*.key
+
+# Tests are published from 1.2.0 and run in CI; only the browser checks, which need a local Edge, stay on the developer's disk.
+scripts/browser-check.ps1
+
+# scratch folders of trials on test servers, and design notes
+/.g1test/
+/design-system/
+
+# local scratch and build output
+/.tmp-*/
+/.shots/
+/mcp-linux
+/PLAN.md
+/UI-PLAN.md
+
+# local panel data (account hash, sessions) and editor backups
+/data/
+*.exe~
+
+# release builds are uploaded as GitHub release assets
+/release/

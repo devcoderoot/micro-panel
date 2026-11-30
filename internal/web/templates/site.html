@@ -1,0 +1,115 @@
+{{define "content"}}
+{{template "siteheader" .}}
+<div class="site-layout">
+{{template "sitenav" .}}
+<div class="site-body">
+{{if .Error}}<div role="alert" class="alert-error mb-6"><span>{{.Error}}</span></div>{{end}}
+
+{{if eq .Tab "overview"}}
+{{if .Over}}{{template "overview" .}}{{else}}
+<section class="ui-card card p-6">
+  <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+    <div><dt class="text-muted-foreground">{{T "ov.type"}}</dt><dd class="mt-0.5 font-medium">{{T (printf "kind.%s" .Site.Kind)}}</dd></div>
+    <div><dt class="text-muted-foreground">{{T "ov.detail"}}</dt><dd class="mt-0.5 font-medium">{{if .Site.Detail}}{{.Site.Detail}}{{else}}–{{end}}</dd></div>
+    <div><dt class="text-muted-foreground">{{T "ov.hosts"}}</dt><dd class="mt-0.5 font-medium">{{range .Site.Hostnames}}<div>{{.}}</div>{{end}}</dd></div>
+    <div><dt class="text-muted-foreground">{{T "ov.https"}}</dt><dd class="mt-0.5 font-medium">{{if .Site.TLS}}{{T "ov.https.on"}}{{else}}{{T "ov.https.off"}}{{end}}</dd></div>
+    <div><dt class="text-muted-foreground">{{T "ov.user"}}</dt><dd class="mt-0.5 font-mono text-[13px] font-medium">{{.Site.User}}</dd></div>
+    <div><dt class="text-muted-foreground">{{T "ov.root"}}</dt><dd class="mt-0.5 font-mono text-[13px] font-medium">{{.Site.Root}}</dd></div>
+  </dl>
+</section>
+{{end}}
+{{template "appcard" .}}
+{{template "sshcard" .}}
+{{template "speedcard" .}}
+{{template "webmailcard" .}}
+{{template "deletecard" .}}
+{{else if eq .Tab "ssl"}}{{template "ssltab" .}}
+{{else if eq .Tab "vhost"}}{{template "vhosttab" .}}
+{{else if eq .Tab "cron"}}{{template "crontab" .}}
+{{else if eq .Tab "background"}}{{template "bgtab" .}}
+{{else if eq .Tab "logs"}}{{template "logstab" .}}
+{{else if eq .Tab "activity"}}{{template "activityrows" .}}
+{{else if eq .Tab "email"}}{{template "siteemail" .}}
+{{else if eq .Tab "wordpress"}}{{template "wptab" .}}
+{{else if eq .Tab "files"}}{{template "filestab" .}}
+
+{{else if eq .Tab "databases"}}
+{{if .DBs}}
+<div class="table-wrap">
+  <table class="tbl">
+    <thead><tr><th>{{T "db.col.name"}}</th><th></th></tr></thead>
+    <tbody>
+    {{range .DBs}}<tr>
+      <td class="font-mono text-[13px] font-medium">{{.Name}}</td>
+      <td><div class="flex items-center justify-end gap-4">{{if and $.PMA (call $.Can "manage")}}<form method="post" action="/databases/pma" target="_blank" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="name" value="{{.Name}}"><button class="ui-btn ui-btn-sm btn-sm">{{T "pma.open"}}</button></form>{{end}}{{if call $.Can "full"}}<a class="ui-btn ui-btn-sm btn-sm" href="/databases/remote?name={{.Name}}&amp;site={{$.Site.Name}}">{{T "db.remote"}}</a>{{end}}{{if call $.Can "manage"}}<a class="ui-btn ui-btn-sm btn-sm" href="/databases/passwd?name={{.Name}}&amp;back=/sites/{{$.Site.Name}}/databases">{{T "db.passwd"}}</a><a class="link-danger text-sm" href="/databases/remove?name={{.Name}}&amp;back=/sites/{{$.Site.Name}}/databases">{{T "db.remove"}}</a>{{end}}</div></td>
+    </tr>{{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}<div class="ui-card card p-10 text-center"><p class="font-medium">{{T "db.empty"}}</p></div>{{end}}
+{{if call .Can "manage"}}<section class="ui-card card mt-6 p-6">
+  <h2 class="h-section">{{T "site.dbs.add"}}</h2>
+  <form method="post" action="/databases/add" class="mt-4 max-w-2xl">
+    <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="site" value="{{.Site.Name}}"><input type="hidden" name="back" value="/sites/{{.Site.Name}}/databases">
+    <label for="d-name" class="ui-label label">{{T "db.name"}}</label>
+    <div class="mt-1 flex flex-col gap-2 sm:flex-row">
+      <div class="flex min-w-0 flex-1">
+        <span class="inline-flex shrink-0 items-center rounded-l-lg border border-r-0 border-input bg-muted px-3 font-mono text-sm text-muted-foreground">{{.DBBase}}_</span>
+        <input id="d-name" name="name" class="ui-input field !mt-0 min-w-0 rounded-l-none font-mono" maxlength="32" placeholder="{{T "db.name.ph"}}" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="ui-btn btn-primary shrink-0">{{T "db.add"}}</button>
+    </div>
+    <p class="hint">{{T "db.name.hint2" .DBBase}}</p>
+  </form>
+  <p class="alert-warn mt-5">{{T "db.note"}}</p>
+</section>{{end}}
+
+{{else if eq .Tab "terminal"}}
+{{if .SSHEnabled}}
+<link rel="stylesheet" href="{{asset "xterm.css"}}">
+<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span id="terminal-state" class="badge-gray"></span><span class="hint mt-0">{{T "term.hint"}}</span></div>
+<div id="terminal" class="h-[30rem] overflow-hidden rounded-xl border border-border bg-[#0b1220] p-2"
+  data-ws="/sites/{{.Site.Name}}/terminal/ws" data-csrf="{{.CSRF}}" data-nonce="{{.Nonce}}"
+  data-t-connecting="{{T "term.connecting"}}" data-t-connected="{{T "term.connected"}}" data-t-closed="{{T "term.closed"}}" data-t-failed="{{T "term.failed"}}"></div>
+<script src="{{asset "xterm.js"}}"></script>
+<script src="{{asset "addon-fit.js"}}"></script>
+<script src="{{asset "terminal.js"}}" defer></script>
+{{else}}
+<div class="alert-warn"><span>{{T "term.off"}} <a class="link" href="/sites/{{.Site.Name}}">{{T "tab.overview"}}</a></span></div>
+{{end}}
+
+{{else if eq .Tab "backups"}}{{if .Backups}}
+<div class="table-wrap">
+  <table class="tbl">
+    <thead><tr><th>{{T "bk.col.time"}}</th><th>{{T "bk.col.state"}}</th><th>{{T "bk.col.content"}}</th><th>{{T "bk.col.size"}}</th><th></th></tr></thead>
+    <tbody>
+    {{range .Backups}}<tr>
+      <td class="whitespace-nowrap">{{stamp .Backup}}</td>
+      <td>{{if eq .State "ok"}}<span class="badge-teal">{{T "backup.state.ok"}}</span>{{else if eq .State "incomplete"}}<span class="badge-amber">{{T "backup.state.incomplete"}}</span>{{else}}<span class="badge-rose">{{T "backup.state.unreadable"}}</span>{{end}}</td>
+      <td><div class="flex flex-wrap gap-1">{{if .Files}}<span class="badge-gray">{{T "bk.files"}}</span>{{end}}{{range .Databases}}<span class="badge-gray">db:{{.}}</span>{{end}}</div></td>
+      <td class="whitespace-nowrap">{{if eq .State "ok"}}{{printf "%.1f" .SizeMB}} MB{{end}}</td>
+      <td class="text-right">{{if eq .State "ok"}}{{if call $.Can "full"}}<a class="ui-btn ui-btn-sm btn-sm" href="/backups/restore?site={{.Site}}&amp;backup={{.Backup}}&amp;back=/sites/{{$.Site.Name}}/backups">{{T "bk.restore"}}</a>{{end}}{{end}}</td>
+    </tr>{{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}<div class="ui-card card p-10 text-center"><p class="font-medium">{{T "bk.empty"}}</p></div>{{end}}
+<section class="ui-card card mt-6 p-6">
+  <h2 class="h-section">{{T "site.bk.create"}}</h2>
+  {{if call .Can "manage"}}<form method="post" action="/backups/create" class="mt-4"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="site" value="{{.Site.Name}}"><input type="hidden" name="back" value="/sites/{{.Site.Name}}/backups"><button class="ui-btn btn-primary">{{T "bk.create"}}</button></form>{{end}}
+  <p class="alert-warn mt-5">{{T "bk.note" .BackupKeep}}</p>
+</section>
+{{if call .Can "manage"}}<section class="ui-card card mt-6 p-6">
+  <h2 class="h-section">{{T "bk.keep.title"}}</h2>
+  <form method="post" action="/backups/keep" class="mt-4 flex flex-wrap items-end gap-3">
+    <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="site" value="{{.Site.Name}}"><input type="hidden" name="back" value="/sites/{{.Site.Name}}/backups">
+    <div><label class="ui-label label" for="bk-keep">{{T "bk.keep.label"}}</label><input id="bk-keep" name="keep" type="number" min="1" max="365" required value="{{.BackupKeep}}" class="ui-input field w-24"></div>
+    <button class="ui-btn btn-primary">{{T "bk.keep.btn"}}</button>
+  </form>
+  <p class="hint mt-3">{{T "bk.keep.d"}}</p>
+</section>{{end}}
+{{template "cloudcard" .}}
+{{end}}
+</div>
+</div>
+{{end}}

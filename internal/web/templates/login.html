@@ -1,0 +1,43 @@
+{{define "authtitle"}}{{T "login.document.title"}}{{end}}
+{{define "content"}}<div class="w-full max-w-sm">
+  <div class="mb-6 text-center">
+    <img src="{{asset "logo.svg"}}" alt="" class="mx-auto size-20" width="80" height="80">
+    <h1 class="h-page mt-4">{{if .Need2FA}}{{T "login.code.heading"}}{{else}}{{T "login.heading"}}{{end}}</h1>
+    <p class="text-muted-foreground mt-1.5 text-sm">{{if .Need2FA}}{{T "login.code.hint"}}{{else}}{{T "login.description"}}{{end}}</p>
+  </div>
+  <div class="ui-card card p-6">
+    {{if .Error}}
+    <div class="alert-error mb-4" role="alert">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+      <span>{{.Error}}</span>
+    </div>
+    {{end}}
+    {{if .Need2FA}}
+    <form method="post" action="/login/2fa" class="space-y-4">
+      <input type="hidden" name="pending" value="{{.Pending}}">
+      <div>
+        <label class="ui-label label" for="code">{{T "auth.code"}}</label>
+        <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus class="ui-input field text-center text-lg tracking-[0.3em]" placeholder="000000">
+      </div>
+      <button class="ui-btn btn-primary w-full py-2.5" type="submit">{{T "auth.confirm"}}</button>
+    </form>
+    {{else}}
+    <form method="post" action="/login" class="space-y-4">
+      <div>
+        <label class="ui-label label" for="user">{{T "auth.username"}}</label>
+        <input id="user" name="user" type="text" autocomplete="username" required autofocus class="ui-input field">
+      </div>
+      <div>
+        <label class="ui-label label" for="password">{{T "auth.password"}}</label>
+        <div class="relative">
+          <input id="password" name="password" type="password" autocomplete="current-password" required class="ui-input field pr-16">
+          <button type="button" aria-label="{{T "auth.password.show.label"}}" aria-pressed="false" data-toggle-pw="password" data-show="{{T "auth.password.show"}}" data-hide="{{T "auth.password.hide"}}" class="pw-toggle">{{T "auth.password.show"}}</button>
+        </div>
+      </div>
+      <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="remember" value="1" class="mt-0.5 size-4 rounded border-input text-primary focus:ring-ring"><span>{{T "login.remember"}}<span class="block text-xs text-muted-foreground">{{T "login.remember.d"}}</span></span></label>
+      <button class="ui-btn btn-primary w-full py-2.5" type="submit">{{T "auth.signin"}}</button>
+    </form>
+    {{end}}
+  </div>
+  {{if .Need2FA}}<p class="mt-4 text-center text-sm"><a class="link" href="/login">{{T "login.2fa.back"}}</a></p>{{end}}
+</div>{{end}}

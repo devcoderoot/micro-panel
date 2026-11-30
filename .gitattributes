@@ -1,0 +1,7 @@
+# Signed fixtures must stay byte-for-byte: a line-ending conversion breaks their signatures.
+internal/minisig/testdata/* -text
+internal/update/testdata/* -text
+*.minisig -text
+
+# Everything else uses LF so the Go build and tests behave the same on every platform.
+* text=auto eol=lf

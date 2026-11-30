@@ -1,0 +1,136 @@
+{{define "ssltab"}}
+{{$s := .SSL}}
+{{if .Notice}}<div role="status" class="alert-ok mb-4"><span>{{.Notice.Title}}</span></div>{{end}}
+{{if $s.Error}}<div role="alert" class="alert-error mb-4"><span>{{$s.Error}}</span></div>{{end}}
+
+<section class="ui-card card p-6">
+  {{if .Site.TLS}}
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-sm font-semibold text-primary"><svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>{{T "ssl.on"}}</p>
+    </div>
+    <span class="badge-gray">{{if $s.LetsEncrypt}}{{T "ssl.source.le"}}{{else}}{{T "ssl.source.custom"}}{{end}}</span>
+  </div>
+  <dl class="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+    <div><dt class="text-muted-foreground">{{T "ssl.issuer"}}</dt><dd class="mt-0.5 font-medium">{{if $s.Issuer}}{{$s.Issuer}}{{else}}–{{end}}</dd></div>
+    <div><dt class="text-muted-foreground">{{T "ssl.names"}}</dt><dd class="mt-0.5 font-mono text-[13px] font-medium break-all">{{range $s.Names}}<div>{{.}}</div>{{end}}</dd></div>
+    {{if $s.UntilText}}<div class="sm:col-span-2"><dt class="text-muted-foreground">{{T "ssl.until" $s.UntilText $s.Days}}</dt>
+      <dd class="mt-1">{{if $s.Soon}}<span class="badge-amber">{{T "ssl.soon"}}</span>{{end}}</dd></div>{{end}}
+  </dl>
+  {{if $s.LetsEncrypt}}<p class="hint">{{T "ssl.auto"}}</p>{{else}}<p class="hint">{{T "ssl.manual"}}</p>{{end}}
+  {{if not $s.Covers}}<p class="alert-warn mt-4">{{T "ssl.notcover"}}</p>{{end}}
+  {{if not $s.Trusted}}<p class="alert-warn mt-4">{{T "ssl.untrusted"}}</p>{{end}}
+  {{else}}
+  <p class="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-300"><svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 5.6-1.5"/></svg>{{T "ssl.off"}}</p>
+  <p class="mt-1 text-sm text-muted-foreground">{{T "ssl.off.d"}}</p>
+  {{end}}
+</section>
+
+{{if .Site.TLS}}{{if call .Can "full"}}
+<form method="post" action="/sites/{{.Site.Name}}/ssl/redirect" class="ui-card card mt-4 p-6">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <h2 class="h-section">{{T "ssl.redirect.title"}}</h2>
+  <label class="mt-3 flex cursor-pointer items-start gap-3 sm:max-w-xl">
+    <input type="checkbox" name="redirect" value="1" class="mt-1 size-4 accent-primary"{{if $s.Redirect}} checked{{end}}>
+    <span><span class="block text-sm font-medium">{{T "ssl.redirect.label"}}</span><span class="hint mt-0">{{T "ssl.redirect.hint"}}</span></span>
+  </label>
+  <div class="mt-4"><button class="ui-btn btn-primary">{{T "ssl.redirect.save"}}</button></div>
+</form>
+{{end}}{{end}}
+
+<div class="mt-4 grid gap-4">
+  {{if or (not .Site.TLS) $s.Own $s.LetsEncrypt}}
+  <section class="ui-card card p-6">
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <div class="min-w-0 flex-1 basis-80">
+        <h2 class="h-section">{{T "ssl.le.title"}}</h2>
+        <p class="mt-1 text-sm text-muted-foreground">{{T "ssl.le.desc"}}</p>
+        <p class="hint">{{T "ssl.le.hint" $s.Domain (or $s.ServerIP (T "ssl.le.ip"))}}</p>
+      </div>
+      {{if and (not $s.LetsEncrypt) (call .Can "full")}}
+      <form method="post" action="/sites/{{.Site.Name}}/ssl/letsencrypt" class="shrink-0">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button class="ui-btn btn-primary">{{if .Site.TLS}}{{T "ssl.le.replace"}}{{else}}{{T "ssl.le.btn"}}{{end}}</button>
+      </form>
+      {{end}}
+    </div>
+    <details class="mt-4 rounded-lg border border-border p-4"{{if $s.ViaCF}} open{{end}}>
+      <summary class="cursor-pointer text-sm font-medium">{{T "ssl.cf.title"}}</summary>
+      <p class="mt-2 text-sm text-muted-foreground">{{T "ssl.cf.desc"}}</p>
+      {{if $s.ViaCF}}<p class="mt-2 text-sm"><span class="badge-teal">{{T "ssl.cf.on"}}</span></p>{{end}}
+      {{if call .Can "full"}}<form method="post" action="/sites/{{.Site.Name}}/ssl/cloudflare" class="mt-3 flex flex-wrap items-end gap-3" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <div class="min-w-0 flex-1 basis-72">
+          <label for="cf-token" class="ui-label label">{{T "ssl.cf.token"}}</label>
+          <input id="cf-token" name="token" type="password" class="ui-input field font-mono" autocomplete="off" spellcheck="false" required minlength="20" maxlength="128">
+          <p class="hint">{{T "ssl.cf.token.hint"}}</p>
+        </div>
+        <button class="ui-btn btn-secondary">{{T "ssl.cf.btn"}}</button>
+      </form>{{end}}
+    </details>
+  </section>
+  {{end}}
+
+  <section class="ui-card card p-6">
+    <h2 class="h-section">{{T "ssl.own.title"}}</h2>
+    <p class="mt-1 text-sm text-muted-foreground">{{T "ssl.own.desc"}}</p>
+    {{if call .Can "full"}}<form method="post" action="/sites/{{.Site.Name}}/ssl/custom" class="mt-4" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="grid gap-x-4 gap-y-4 lg:grid-cols-3">
+        <div>
+          <label for="c-cert" class="ui-label label">{{T "ssl.cert"}}</label>
+          <textarea id="c-cert" name="cert" rows="7" class="ui-input field font-mono text-xs" spellcheck="false" autocapitalize="none" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
+          <p class="hint">{{T "ssl.cert.hint"}}</p>
+        </div>
+        <div>
+          <label for="c-key" class="ui-label label">{{T "ssl.key"}}</label>
+          <textarea id="c-key" name="key" rows="7" class="ui-input field font-mono text-xs" spellcheck="false" autocapitalize="none" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+          <p class="hint">{{T "ssl.key.hint"}}</p>
+        </div>
+        <div>
+          <label for="c-chain" class="ui-label label">{{T "ssl.chain"}}</label>
+          <textarea id="c-chain" name="chain" rows="7" class="ui-input field font-mono text-xs" spellcheck="false" autocapitalize="none" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
+          <p class="hint">{{T "ssl.chain.hint"}}</p>
+        </div>
+      </div>
+      <label class="mt-4 flex cursor-pointer items-start gap-3">
+        <input type="checkbox" name="allow_untrusted" value="1" class="mt-1 size-4 accent-primary">
+        <span class="text-sm">{{T "ssl.untrusted.allow"}}</span>
+      </label>
+      <div class="mt-5"><button class="ui-btn btn-primary">{{if .Site.TLS}}{{T "ssl.own.replace"}}{{else}}{{T "ssl.own.btn"}}{{end}}</button></div>
+    </form>{{end}}
+  </section>
+</div>
+
+<details class="card mt-4"{{if $s.PendingCSR}} open{{end}}>
+  <summary class="cursor-pointer px-6 py-4 text-sm font-semibold">{{T "ssl.csr.title"}}</summary>
+  <div class="border-t border-border px-6 pb-6">
+    <p class="mt-3 text-sm text-muted-foreground">{{T "ssl.csr.desc"}}</p>
+    {{if call .Can "full"}}<form method="post" action="/sites/{{.Site.Name}}/ssl/csr" class="mt-4 flex flex-wrap items-end gap-3">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div>
+        <label for="csr-algo" class="ui-label label">{{T "ssl.csr.algo"}}</label>
+        <select id="csr-algo" name="algo" class="ui-input field"><option value="ecdsa">{{T "ssl.csr.ecdsa"}}</option><option value="rsa">{{T "ssl.csr.rsa"}}</option></select>
+      </div>
+      <button class="ui-btn btn-secondary">{{T "ssl.csr.btn"}}</button>
+    </form>{{end}}
+    {{if $s.PendingCSR}}
+    <div class="mt-5">
+      <div class="flex items-center justify-between gap-3"><h3 class="text-sm font-medium">{{T "ssl.csr.pending"}}</h3><button type="button" class="ui-btn ui-btn-sm btn-sm" data-copy="{{$s.PendingCSR}}" data-copied="{{T "ov.copied"}}">{{T "ov.copy"}}</button></div>
+      <p class="hint mt-1">{{T "ssl.csr.pending.d"}}</p>
+      <pre class="mt-3 overflow-x-auto rounded-xl border border-border bg-card p-4 font-mono text-xs leading-relaxed whitespace-pre text-foreground dark:bg-black">{{$s.PendingCSR}}</pre>
+    </div>
+    {{end}}
+  </div>
+</details>
+
+{{if .Site.TLS}}
+<details class="card mt-4">
+  <summary class="cursor-pointer px-6 py-4 text-sm font-semibold text-rose-700 dark:text-rose-400">{{T "ssl.remove.title"}}</summary>
+  <div class="border-t border-border px-6 pb-6">
+    <p class="alert-warn mt-4">{{T "ssl.remove.warn"}}</p>
+    {{if call .Can "full"}}<form method="post" action="/sites/{{.Site.Name}}/ssl/off" class="mt-4"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="ui-btn btn-secondary">{{T "ssl.remove.btn"}}</button></form>{{end}}
+  </div>
+</details>
+{{end}}
+{{end}}

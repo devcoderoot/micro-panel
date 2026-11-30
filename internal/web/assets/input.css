@@ -1,0 +1,826 @@
+@import "tailwindcss" source(none);
+@source "../templates";
+
+/* The theme is switched by a class on <html>, set by theme.js from the saved choice or the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* JetBrains Mono is the one typeface of the interface. It is a variable font, so a single file covers every weight,
+   and it is cut into three subsets: the browser fetches the Vietnamese one only when a page needs letters with
+   diacritics. The files are served by the panel itself, so the interface never asks anything of a font service. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(/static/jbmono-vi.woff2) format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(/static/jbmono-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(/static/jbmono-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The colours are named by the part they play, not by hue, and every one is redefined for the dark theme below. A
+   component says bg-card or text-muted-foreground and is then correct in both themes without a dark: variant. */
+@theme inline {
+  /* JetBrains Mono has no Chinese glyphs, so the Chinese system fonts follow it and the browser takes them for those. */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* The light theme. A bright, colourful palette built from blue, red, yellow and green; the greys are Google's neutral greys so
+   coloured accents stand out. Text colours are the darker shades of each hue, which keeps small text readable on white.
+   The sidebar is dark in both themes: it is the frame of the interface, not part of the page. */
+:root {
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #202124;
+  --card: #ffffff;
+  --card-foreground: #202124;
+  --primary: #1967d2;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f4;
+  --secondary-foreground: #202124;
+  --muted: #f1f3f4;
+  --muted-foreground: #5f6368;
+  --accent: #e8f0fe;
+  --accent-foreground: #174ea6;
+  --destructive: #c5221f;
+  --destructive-foreground: #ffffff;
+  --success: #137333;
+  --success-foreground: #ffffff;
+  --warning: #f9ab00;
+  --warning-foreground: #202124;
+  --border: #dadce0;
+  --input: #dadce0;
+  --ring: #1a73e8;
+
+  --sidebar: #202124;
+  --sidebar-foreground: #e8eaed;
+  --sidebar-accent: #303134;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #3c4043;
+  --sidebar-primary: #8ab4f8;
+  --sidebar-primary-foreground: #202124;
+  --sidebar-ring: #8ab4f8;
+}
+
+.dark {
+  --background: #202124;
+  --foreground: #e8eaed;
+  --card: #303134;
+  --card-foreground: #e8eaed;
+  --primary: #8ab4f8;
+  --primary-foreground: #202124;
+  --secondary: #303134;
+  --secondary-foreground: #e8eaed;
+  --muted: #303134;
+  --muted-foreground: #9aa0a6;
+  --accent: #3c4043;
+  --accent-foreground: #e8eaed;
+  --destructive: #f28b82;
+  --destructive-foreground: #202124;
+  --success: #81c995;
+  --success-foreground: #202124;
+  --warning: #fdd663;
+  --warning-foreground: #202124;
+  --border: #3c4043;
+  --input: #3c4043;
+  --ring: #8ab4f8;
+
+  --sidebar: #191a1c;
+  --sidebar-foreground: #e8eaed;
+  --sidebar-accent: #303134;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #3c4043;
+  --sidebar-primary: #8ab4f8;
+  --sidebar-primary-foreground: #202124;
+  --sidebar-ring: #8ab4f8;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Words are set in the sans face. Numbers and anything a person may have to copy (addresses, paths, versions, keys,
+     commands) are set in mono, so the digits line up and a 0 is never taken for an O. */
+  code,
+  pre,
+  kbd,
+  samp,
+  .mono {
+    font-family: var(--font-mono);
+  }
+  td,
+  th,
+  .mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The few parts of the interface that repeat everywhere. Each one is written out in full, not built from the others. The style is
+   plain and flat (after the UI/UX Pro Max "Minimalism & Swiss" profile, see design-system/micro-panel): thin borders instead of
+   shadows, one green for what is current or primary, red only for what removes something, and 150 ms colour changes that stop when
+   the person asks for less motion. */
+@layer components {
+  /* The header. Two rows: the bar with the brand and the person's controls, and the row of the main menu. */
+  .app-header {
+    @apply border-border bg-background/90 supports-[backdrop-filter]:bg-background/75 z-30 border-b backdrop-blur-lg sm:sticky sm:top-0;
+  }
+  .app-bar {
+    @apply mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8;
+  }
+  .brand {
+    @apply focus-visible:ring-ring -mx-1 flex shrink-0 items-center gap-2 rounded-md px-1 py-1 focus:outline-none focus-visible:ring-2;
+  }
+  .app-nav-row {
+    @apply mx-auto w-full max-w-7xl px-2 sm:px-4 lg:px-6;
+  }
+  /* Only this row scrolls sideways on a narrow screen, so the page itself never does. */
+  .app-nav {
+    @apply -mb-px flex items-stretch gap-0.5 overflow-x-auto overscroll-x-contain;
+    scrollbar-width: none;
+  }
+  .app-nav::-webkit-scrollbar {
+    display: none;
+  }
+  /* On a phone the last links fade out at the right edge, which tells that the row goes on. */
+  @media (width < 48rem) {
+    .app-nav {
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+      padding-right: 2rem;
+    }
+  }
+  /* A link of the main menu. The page the person is on is underlined in the green of the mark and set in the text colour, so it
+     reads as the current place and not only as a colour. */
+  .nav-link {
+    @apply text-muted-foreground hover:text-foreground focus-visible:ring-ring relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none;
+  }
+  .nav-link:hover {
+    @apply border-border;
+  }
+  .nav-link[aria-current="page"] {
+    @apply border-primary text-foreground;
+  }
+  .nav-link[aria-current="page"] .nav-icon {
+    @apply text-primary;
+  }
+  .nav-icon {
+    @apply size-4 shrink-0;
+  }
+
+  /* The sections of one website: second-level navigation, drawn as a segmented strip so it never looks like the main menu. */
+  .site-tabs {
+    @apply border-border bg-muted/60 mb-6 flex gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-lg border p-1;
+    scrollbar-width: thin;
+  }
+  .tab {
+    @apply text-muted-foreground hover:bg-card hover:text-foreground focus-visible:ring-ring inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 motion-reduce:transition-none;
+  }
+  .tab[aria-current="page"] {
+    @apply bg-card text-foreground ring-border shadow-xs ring-1;
+  }
+  .tab[aria-current="page"] svg {
+    @apply text-primary;
+  }
+
+  /* The page of one website: the side menu, then the open section. The menu is a column from lg up and stays in view while the
+     section scrolls; below lg it is one closed row above the section that opens as a list. */
+  .site-layout {
+    @apply flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8;
+  }
+  .site-body {
+    @apply min-w-0 flex-1;
+  }
+  .site-nav {
+    @apply lg:sticky lg:top-6 lg:w-52 lg:shrink-0;
+  }
+  .site-nav-toggle {
+    @apply border-border bg-card text-foreground focus-visible:ring-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg border px-3 text-sm font-medium focus:outline-none focus-visible:ring-2 lg:hidden;
+  }
+  .site-nav-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .site-nav-toggle svg:first-child {
+    @apply text-primary;
+  }
+  .site-nav-chev {
+    @apply text-muted-foreground size-4 shrink-0 transition-transform duration-150 motion-reduce:transition-none;
+  }
+  .site-nav-box[open] .site-nav-chev {
+    @apply rotate-180;
+  }
+  .site-nav-list {
+    @apply border-border bg-card mt-2 space-y-4 rounded-lg border p-3 lg:mt-0 lg:space-y-5 lg:border-0 lg:bg-transparent lg:p-0;
+  }
+  .site-nav-heading {
+    @apply text-muted-foreground mb-1 px-3 text-xs font-semibold tracking-wide uppercase;
+  }
+  .side-tab {
+    @apply text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex min-h-9 items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 motion-reduce:transition-none;
+  }
+  .side-tab[aria-current="page"] {
+    @apply bg-card text-foreground ring-border shadow-xs ring-1;
+  }
+  .side-tab[aria-current="page"] svg {
+    @apply text-primary;
+  }
+  /* Below lg the menu is the details element; from lg up it is the plain copy of the list. */
+  .site-nav-box {
+    @apply lg:hidden;
+  }
+  .site-nav-wide {
+    @apply hidden lg:block;
+  }
+  /* The number of a step in a short list of steps, such as turning on two-step sign-in. */
+  .step-num {
+    @apply bg-primary/10 text-primary inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold;
+  }
+  .back-link {
+    @apply text-muted-foreground hover:text-foreground focus-visible:ring-ring -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2;
+  }
+
+  .card {
+    @apply border-border bg-card text-card-foreground rounded-lg border;
+  }
+
+  /* The notice of a new release, at the lower right corner of every page; on a phone it spans the width above the bottom edge. */
+  .up-float {
+    @apply border-border bg-card text-card-foreground fixed inset-x-4 bottom-4 z-40 flex items-stretch rounded-xl border shadow-lg sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-80;
+  }
+  .up-float[hidden] {
+    display: none;
+  }
+  .up-float-link {
+    @apply hover:bg-muted/60 focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-l-xl py-3 pr-2 pl-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset;
+  }
+  .up-float-ico {
+    @apply bg-primary text-primary-foreground grid size-8 shrink-0 place-items-center rounded-full;
+  }
+  .up-float-close {
+    @apply text-muted-foreground hover:text-foreground hover:bg-muted/60 focus-visible:ring-ring grid w-10 shrink-0 cursor-pointer place-items-center rounded-r-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset;
+  }
+
+  /* The changelog of a release on the Update page: what CHANGELOG.md holds, drawn small. */
+  .changelog h4 {
+    @apply text-foreground mt-4 mb-1.5 text-sm font-semibold first:mt-0;
+  }
+  .changelog p {
+    @apply text-muted-foreground my-2 text-sm leading-relaxed;
+  }
+  .changelog ul {
+    @apply text-muted-foreground my-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed;
+  }
+  .changelog strong {
+    @apply text-foreground font-semibold;
+  }
+  .changelog code {
+    @apply bg-muted rounded px-1 py-0.5 font-mono text-[12px];
+  }
+  .label {
+    @apply text-foreground block text-sm font-medium;
+  }
+  .field {
+    @apply border-input bg-card text-foreground placeholder:text-muted-foreground/80 hover:border-muted-foreground/40 focus:border-ring focus:ring-ring/25 disabled:bg-muted mt-1.5 block min-h-10 w-full rounded-md border px-3 py-2 text-sm transition-colors duration-150 focus:ring-3 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-destructive focus:ring-destructive/25;
+  }
+  /* Buttons: one filled primary per screen, an outlined secondary, and a red one kept for what removes or turns off something. */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  .btn-secondary {
+    @apply border-border bg-card text-foreground hover:bg-accent hover:border-muted-foreground/30 focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border px-4 py-2 text-sm font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  .btn-danger {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive focus-visible:ring-offset-background inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  .btn-sm {
+    @apply border-border bg-card text-foreground hover:bg-accent focus-visible:ring-ring inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  /* Alerts carry a coloured bar on the left and their words, so the kind is never told by colour alone. */
+  .alert-error {
+    @apply border-destructive/30 border-l-destructive bg-destructive/[0.06] text-foreground flex gap-2.5 rounded-md border border-l-4 p-3 text-sm;
+  }
+  .alert-error > svg {
+    @apply text-destructive;
+  }
+  .alert-ok {
+    @apply border-success/30 border-l-success bg-success/[0.06] text-foreground flex gap-2.5 rounded-md border border-l-4 p-3 text-sm;
+  }
+  .alert-ok > svg {
+    @apply text-success;
+  }
+  .alert-warn {
+    @apply border-warning/50 border-l-warning bg-warning/10 text-foreground flex gap-2.5 rounded-md border border-l-4 p-3 text-sm;
+  }
+  .alert-warn > svg {
+    @apply text-warning-foreground dark:text-warning;
+  }
+  .table-wrap {
+    @apply border-border bg-card overflow-x-auto rounded-lg border;
+  }
+  .tbl {
+    @apply w-full text-left text-sm;
+  }
+  .tbl thead {
+    @apply bg-muted/70 text-muted-foreground border-border border-b text-xs font-semibold tracking-wide uppercase;
+  }
+  .tbl th,
+  .tbl td {
+    @apply px-4 py-2.5 align-middle;
+  }
+  .tbl th {
+    @apply whitespace-nowrap;
+  }
+  .tbl tbody tr {
+    @apply border-border hover:bg-muted/40 border-t transition-colors duration-150 first:border-t-0 motion-reduce:transition-none;
+  }
+  /* Badges state a status in words. The dot before the word repeats it for the eye; it is never the only sign. */
+  .badge-gray,
+  .badge-teal,
+  .badge-amber,
+  .badge-rose {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+  }
+  .badge-gray::before,
+  .badge-teal::before,
+  .badge-amber::before,
+  .badge-rose::before {
+    content: "";
+    @apply size-1.5 shrink-0 rounded-full bg-current;
+  }
+  .badge-gray {
+    @apply bg-muted text-muted-foreground ring-border;
+  }
+  .badge-teal {
+    @apply bg-primary/10 text-primary ring-primary/25;
+  }
+  .badge-amber {
+    @apply bg-warning/15 text-warning-foreground dark:text-warning ring-warning/40;
+  }
+  .badge-rose {
+    @apply bg-destructive/10 text-destructive ring-destructive/25;
+  }
+  .link {
+    @apply text-primary focus-visible:ring-ring cursor-pointer rounded-sm font-medium underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2;
+  }
+  .link-danger {
+    @apply text-destructive focus-visible:ring-destructive cursor-pointer rounded-sm font-medium underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2;
+  }
+  .hint {
+    @apply text-muted-foreground mt-1.5 text-xs leading-relaxed;
+  }
+  /* The QR code of the two-step setup. It is drawn by Go code (settings.go), which Tailwind does not scan for class names, so its
+     size is written here and also as attributes on the image itself: a code with no size collapses to a dot. */
+  .qr {
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* The menu under the name of the signed-in person. */
+  .menu-trigger {
+    @apply text-foreground hover:bg-accent focus-visible:ring-ring inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 focus-visible:ring-2 focus:outline-none motion-reduce:transition-none;
+  }
+  .menu-trigger[aria-expanded="true"] {
+    @apply bg-accent;
+  }
+  .menu-panel {
+    @apply border-border bg-card absolute right-0 z-50 mt-2 w-60 rounded-lg border shadow-lg;
+  }
+  .menu-item {
+    @apply text-foreground hover:bg-accent focus:bg-accent flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium focus:outline-none;
+  }
+  .menu-item svg {
+    @apply text-muted-foreground;
+  }
+  .menu-item-danger,
+  .menu-item-danger svg {
+    @apply text-destructive;
+  }
+  .menu-item-danger:hover,
+  .menu-item-danger:focus {
+    @apply bg-destructive/10;
+  }
+
+  /* A chip is a small card with a label and a value. One that copies its value on a press is a button (chip-copy). */
+  .chip {
+    @apply border-border bg-card inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs shadow-sm;
+  }
+  .chip-runtime {
+    @apply border-primary/30 bg-primary/10 text-primary font-semibold;
+  }
+  .chip-label {
+    @apply text-muted-foreground;
+  }
+  .chip-value {
+    @apply text-foreground font-mono text-[13px];
+  }
+  .chip-copy {
+    @apply hover:border-primary/50 hover:bg-accent focus-visible:ring-ring cursor-pointer transition-colors focus-visible:ring-2 focus:outline-none;
+  }
+  .chip-copy svg {
+    @apply text-muted-foreground size-3.5 shrink-0;
+  }
+  .chip-copy:hover svg {
+    @apply text-primary;
+  }
+  .chip-copy [data-copy-done] {
+    display: none;
+  }
+  .chip-copy.is-copied {
+    @apply border-primary bg-primary/10;
+  }
+  .chip-copy.is-copied [data-copy-done] {
+    display: inline;
+  }
+  .chip-copy.is-copied [data-copy-icon] {
+    display: none;
+  }
+  .chip-copy.is-copied svg {
+    @apply text-primary;
+  }
+  .h-page {
+    @apply text-xl font-semibold tracking-tight text-balance sm:text-2xl;
+  }
+  .h-section {
+    @apply text-base font-semibold tracking-tight;
+  }
+
+  /* Charts. The five colours are the chart slots of the theme, in the order a chart uses them. */
+  :root {
+    --viz-1: #1a73e8;
+    --viz-2: #34a853;
+    --viz-grid: #e8eaed;
+    --viz-axis: #bdc1c6;
+    --viz-muted: #5f6368;
+    --viz-surface: #ffffff;
+    --viz-ok: #34a853;
+    --viz-warn: #fbbc04;
+    --viz-crit: #ea4335;
+    --viz-track: #f1f3f4;
+  }
+  .dark {
+    --viz-1: #8ab4f8;
+    --viz-2: #81c995;
+    --viz-grid: #3c4043;
+    --viz-axis: #5f6368;
+    --viz-muted: #9aa0a6;
+    --viz-surface: #303134;
+    --viz-ok: #81c995;
+    --viz-warn: #fdd663;
+    --viz-crit: #f28b82;
+    --viz-track: #3c4043;
+  }
+  .viz { position: relative; margin: 0; outline: none; }
+  .viz:focus-visible { box-shadow: 0 0 0 2px var(--viz-1); border-radius: 0.5rem; }
+  .viz-scroll { overflow-x: auto; }
+  .viz-svg { display: block; width: 100%; min-width: 420px; height: auto; touch-action: pan-y; }
+  .viz-grid { stroke: var(--viz-grid); stroke-width: 1; }
+  .viz-tick { fill: var(--viz-muted); font-size: 13px; }
+  .viz-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .viz-line-1 { stroke: var(--viz-1); } .viz-line-2 { stroke: var(--viz-2); }
+  .viz-area { opacity: 0.1; } .viz-area-1 { fill: var(--viz-1); } .viz-area-2 { fill: var(--viz-2); }
+  .viz-dot { stroke: var(--viz-surface); stroke-width: 2; }
+  .viz-dot-1 { fill: var(--viz-1); } .viz-dot-2 { fill: var(--viz-2); }
+  .viz-cross { stroke: var(--viz-axis); stroke-width: 1; }
+  .viz-tip { position: absolute; top: 8px; z-index: 5; pointer-events: none; min-width: 9.5rem; padding: 0.5rem 0.65rem; border-radius: 0.5rem;
+    border: 1px solid var(--viz-grid); background: var(--viz-surface); box-shadow: 0 4px 14px rgb(0 0 0 / 0.12); font-size: 0.75rem; }
+  .viz-tip-time { color: var(--viz-muted); margin-bottom: 0.25rem; }
+  .viz-tip-row { display: flex; align-items: center; gap: 0.5rem; line-height: 1.5; }
+  .viz-tip-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .viz-tip-name { color: var(--viz-muted); }
+  .viz-key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; flex: none; }
+  .viz-key-1 { background: var(--viz-1); } .viz-key-2 { background: var(--viz-2); }
+  /* On a phone the 600-unit viewBox is scaled down, so make the axis text bigger in SVG units and let the
+     chart fill the card instead of forcing a horizontal scrollbar. */
+  @media (width < 40rem) {
+    .viz-svg { min-width: 0; }
+    .viz-tick { font-size: 22px; }
+    .viz-dot { stroke-width: 3; }
+    .viz-line { stroke-width: 3; }
+    .viz-tip { max-width: calc(100vw - 3rem); }
+    .viz-scroll { overflow-x: hidden; }
+  }
+  /* A meter is an SVG: the page's policy forbids a style attribute, which is how a width would otherwise be set. */
+  .viz-meter { display: block; width: 100%; height: 8px; }
+  .viz-track { fill: var(--viz-track); }
+  .viz-fill-ok { fill: var(--viz-ok); } .viz-fill-warn { fill: var(--viz-warn); } .viz-fill-crit { fill: var(--viz-crit); }
+
+  /* The show/hide button inside a password field. */
+  .pw-toggle {
+    @apply text-primary focus-visible:ring-ring absolute inset-y-0 right-0 rounded-md px-3 text-xs font-semibold hover:underline focus-visible:ring-2 focus:outline-none;
+  }
+  /* The language menu is narrower than the one under the person's name. */
+  .lang-panel {
+    width: 11rem;
+  }
+
+  /* File manager */
+  .tool-btn {
+    @apply text-foreground hover:bg-accent focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus:outline-none disabled:pointer-events-none disabled:opacity-40;
+  }
+  .tool-btn-main {
+    @apply bg-primary text-primary-foreground focus-visible:ring-ring focus-visible:ring-offset-background inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold whitespace-nowrap shadow-sm hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus:outline-none;
+  }
+  .tool-btn-danger {
+    @apply text-destructive hover:bg-destructive/10 focus-visible:ring-destructive inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus:outline-none;
+  }
+  .ico-btn {
+    @apply text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid size-9 cursor-pointer place-items-center rounded-md transition-colors duration-150 focus-visible:ring-2 focus:outline-none motion-reduce:transition-none;
+  }
+  .ico-btn-danger {
+    @apply text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:ring-destructive grid size-9 cursor-pointer place-items-center rounded-md transition-colors duration-150 focus-visible:ring-2 focus:outline-none motion-reduce:transition-none;
+  }
+  .fm-check {
+    @apply border-input text-primary focus:ring-ring size-4 rounded;
+  }
+  .fm-th {
+    @apply text-muted-foreground px-3 py-2 text-xs font-semibold tracking-widest uppercase;
+  }
+  .fm-sort {
+    @apply hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1 rounded text-xs font-semibold tracking-widest uppercase focus-visible:ring-2 focus:outline-none;
+  }
+  .fm-row {
+    @apply border-border hover:bg-accent/50 border-t;
+  }
+  .fm-row[data-selected="1"] {
+    @apply bg-primary/10 hover:bg-primary/10;
+  }
+  .fm-dialog {
+    @apply border-border bg-card text-card-foreground backdrop:bg-foreground/50 m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl border p-0 shadow-2xl;
+  }
+  .fm-menu {
+    @apply border-border bg-card text-card-foreground fixed z-50 min-w-[13rem] rounded-lg border p-1 shadow-xl outline-none focus:outline-none;
+  }
+  .fm-mi {
+    @apply text-foreground hover:bg-accent focus:bg-accent flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm focus:outline-none;
+  }
+  .fm-mi svg {
+    @apply text-muted-foreground;
+  }
+  .fm-kbd {
+    @apply text-muted-foreground ml-auto pl-4 font-mono text-[11px];
+  }
+  .fm-row[data-cut="1"] {
+    @apply opacity-50;
+  }
+  .fm-mi-danger {
+    @apply text-destructive hover:bg-destructive/10 focus:bg-destructive/10;
+  }
+  .fm-mi-danger svg {
+    @apply text-destructive;
+  }
+  .fm-sep {
+    @apply border-border my-1;
+  }
+  .fm-drop {
+    @apply border-border text-muted-foreground flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center text-sm;
+  }
+  .fm-drop[data-over="1"] {
+    @apply border-primary bg-primary/10 text-primary;
+  }
+
+  /* shadcn-style components. They are plain HTML classes styled with the tokens above: the panel stays server-rendered Go
+     templates, with no React bundle. The older .card, .btn-* and .field classes keep their names and appearance; these can be
+     added beside them, one component at a time. */
+  .ui-card {
+    @apply border-border bg-card text-card-foreground rounded-xl border shadow-sm;
+  }
+  .ui-card-header {
+    @apply flex flex-col space-y-1.5 p-6;
+  }
+  .ui-card-title {
+    @apply text-lg leading-none font-semibold tracking-tight;
+  }
+  .ui-card-description {
+    @apply text-muted-foreground text-sm;
+  }
+  .ui-card-content {
+    @apply p-6 pt-0;
+  }
+  .ui-card-footer {
+    @apply flex items-center p-6 pt-0;
+  }
+
+  .ui-btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none;
+  }
+  .ui-btn-lg {
+    @apply h-11 rounded-lg px-8;
+  }
+  .ui-btn-sm {
+    @apply h-8 rounded-md px-3 text-xs;
+  }
+  .ui-btn-icon {
+    @apply size-9;
+  }
+  .ui-btn-outline {
+    @apply border-border bg-card hover:bg-accent hover:text-accent-foreground border;
+  }
+  .ui-btn-ghost {
+    @apply hover:bg-accent hover:text-accent-foreground;
+  }
+  .ui-btn-link {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+
+  .ui-input {
+    @apply border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 h-10 w-full rounded-md border px-3 py-2 text-sm shadow-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+  .ui-textarea {
+    @apply border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/30 min-h-20 w-full rounded-md border px-3 py-2 text-sm shadow-sm transition-colors focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none;
+  }
+  .ui-select {
+    @apply border-input bg-card text-foreground focus-visible:border-ring focus-visible:ring-ring/30 h-10 w-full rounded-md border px-3 text-sm shadow-sm transition-colors focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none;
+  }
+  /* Native selects keep their own arrow and option colours unless we say otherwise: give every select the same
+     shadcn-like box, a chevron, and colours that follow the current theme. */
+  select.field,
+  select.ui-input,
+  .ui-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f7278' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+  select option {
+    background-color: var(--card);
+    color: var(--foreground);
+  }
+  .ui-label {
+    @apply text-sm leading-none font-medium;
+  }
+  .ui-checkbox {
+    @apply text-primary focus:ring-ring size-4 rounded border border-input;
+  }
+  .ui-switch {
+    @apply bg-input relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors data-[state=checked]:bg-primary;
+  }
+  .ui-switch-thumb {
+    @apply bg-background pointer-events-none block size-5 translate-x-0 rounded-full shadow-lg transition-transform data-[state=checked]:translate-x-5;
+  }
+  .ui-separator {
+    @apply bg-border shrink-0;
+  }
+
+  .ui-badge {
+    @apply inline-flex items-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-semibold transition-colors;
+  }
+  .ui-badge-secondary {
+    @apply bg-secondary text-secondary-foreground;
+  }
+  .ui-badge-outline {
+    @apply border-border text-foreground;
+  }
+  .ui-badge-destructive {
+    @apply bg-destructive text-destructive-foreground;
+  }
+
+  .ui-tabs {
+    @apply w-full;
+  }
+  .ui-tabs-list {
+    @apply bg-muted inline-flex h-10 items-center justify-center rounded-lg p-1;
+  }
+  .ui-tabs-trigger {
+    @apply text-muted-foreground inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm;
+  }
+  .ui-tabs-content {
+    @apply mt-2;
+  }
+
+  .ui-dialog-overlay {
+    @apply bg-background/80 fixed inset-0 z-50 backdrop-blur-sm;
+  }
+  .ui-dialog {
+    @apply bg-card border-border fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border p-6 shadow-lg;
+  }
+  .ui-dialog-header {
+    @apply flex flex-col space-y-1.5 text-center sm:text-left;
+  }
+  .ui-dialog-title {
+    @apply text-lg font-semibold;
+  }
+  .ui-dialog-description {
+    @apply text-muted-foreground text-sm;
+  }
+  .ui-dialog-footer {
+    @apply flex flex-col-reverse sm:flex-row sm:justify-end sm:gap-2;
+  }
+
+  .ui-dropdown {
+    @apply bg-card border-border z-50 min-w-32 overflow-hidden rounded-lg border p-1 shadow-lg;
+  }
+  .ui-dropdown-item {
+    @apply focus:bg-accent flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none;
+  }
+
+  /* Toast: the result of an operation is shown as one quiet card, with a kind and its words. */
+  .ui-toast {
+    @apply border-border bg-card text-card-foreground pointer-events-auto flex w-full items-start gap-3 rounded-lg border p-4 shadow-lg;
+  }
+  .ui-toast-title {
+    @apply text-sm font-semibold;
+  }
+  .ui-toast-description {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* Command palette: a dialog opened with Ctrl/Cmd+K that lists the pages of the main menu. */
+  .ui-command {
+    @apply bg-card border-border relative z-50 w-full max-w-lg overflow-hidden rounded-xl border shadow-2xl;
+  }
+  .ui-command-input {
+    @apply text-foreground placeholder:text-muted-foreground h-12 w-full border-0 bg-transparent px-4 text-sm outline-none;
+  }
+  .ui-command-list {
+    @apply max-h-72 overflow-y-auto p-2;
+  }
+  .ui-command-item {
+    @apply hover:bg-accent hover:text-accent-foreground flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm;
+  }
+  .ui-command-empty {
+    @apply text-muted-foreground py-6 text-center text-sm;
+  }
+
+  .ui-avatar {
+    @apply bg-primary/15 text-primary grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold;
+  }
+  .ui-skeleton {
+    @apply bg-muted animate-pulse rounded-md;
+  }
+  .ui-progress {
+    @apply bg-secondary h-2 w-full overflow-hidden rounded-full;
+  }
+  .ui-progress-bar {
+    @apply bg-primary h-full rounded-full transition-transform duration-300 motion-reduce:transition-none;
+  }
+  .ui-accordion {
+    @apply border-border bg-card rounded-lg border;
+  }
+  .ui-accordion-trigger {
+    @apply flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium;
+  }
+  .ui-accordion-content {
+    @apply border-border border-t px-4 py-3;
+  }
+}

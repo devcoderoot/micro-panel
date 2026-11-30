@@ -1,0 +1,89 @@
+{{define "content"}}
+<div class="mx-auto max-w-3xl">
+  <h1 class="h-page">{{T "new.title"}}{{if .Kind}} · {{T (printf "kind.%s" .Kind)}}{{end}}</h1>
+  {{if not .Kind}}
+  <p class="mt-1 text-sm text-muted-foreground">{{T "new.sub"}}</p>
+  <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    {{range .Kinds}}
+    <a href="/sites/new?kind={{.}}" class="ui-card card block p-5 transition hover:border-primary hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <span class="badge-teal">{{T (printf "kind.%s" .)}}</span>
+      <p class="mt-3 text-sm text-muted-foreground">{{T (printf "new.desc.%s" .)}}</p>
+    </a>
+    {{end}}
+  </div>
+  <div class="mt-6"><a class="ui-btn btn-secondary" href="/">{{T "new.back"}}</a></div>
+  {{else}}
+  {{if .Error}}<div role="alert" class="alert-error mt-5"><span>{{.Error}}</span></div>{{end}}
+  <form method="post" action="/sites/add" autocomplete="off" class="ui-card card mt-6 p-6">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="kind" value="{{.Kind}}">
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div{{if eq .Kind "static"}} class="sm:col-span-2"{{end}}>
+        <label for="f-hosts" class="ui-label label">{{T "f.hosts"}}</label>
+        <input id="f-hosts" name="hosts" class="ui-input field" required placeholder="example.com" data-hosts autofocus>
+        <p class="hint">{{T "f.hosts.hint"}}</p>
+      </div>
+      {{if eq .Kind "php"}}
+      <div>
+        <label for="f-php" class="ui-label label">{{T "f.php"}}</label>
+        {{if .PHPVersions}}<select id="f-php" name="php" class="ui-input field">{{range .PHPVersions}}<option{{if eq . "8.4"}} selected{{end}}>{{.}}</option>{{end}}</select>
+        {{else}}<p class="alert-warn mt-1">{{T "new.nophp"}}</p>{{end}}
+      </div>
+      <div class="sm:col-span-2">
+        <label for="f-app" class="ui-label label">{{T "app.title"}}</label>
+        <select id="f-app" name="app" class="ui-input field" data-app-select>
+          <option value="">{{T "app.none"}}</option>
+          {{range .Apps}}<option value="{{.ID}}">{{.Label}} ({{T "app.needs" .MinPHP}})</option>{{end}}
+        </select>
+        <p class="hint">{{T "app.hint"}}</p>
+        <div class="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2" data-app-wp>
+          <div><label for="f-wpt" class="ui-label label">{{T "app.wp.title"}}</label><input id="f-wpt" name="wp_title" class="ui-input field" maxlength="100" data-app-req></div>
+          <div><label for="f-wpl" class="ui-label label">{{T "app.wp.locale"}}</label><select id="f-wpl" name="wp_locale" class="ui-input field">{{range .Locales}}<option value="{{.}}"{{if eq . "vi"}} selected{{end}}>{{T (printf "app.locale.%s" .)}}</option>{{end}}</select></div>
+          <div><label for="f-wpa" class="ui-label label">{{T "app.wp.admin"}}</label><input id="f-wpa" name="wp_admin" class="ui-input field font-mono" maxlength="60" autocapitalize="none" spellcheck="false" data-app-req></div>
+          <div><label for="f-wpe" class="ui-label label">{{T "app.wp.email"}}</label><input id="f-wpe" name="wp_email" type="email" class="ui-input field" maxlength="254" data-app-req></div>
+          <p class="hint sm:col-span-2">{{T "app.wp.admin.hint"}} {{T "app.wp.note"}}</p>
+        </div>
+        <p class="hint">{{T "app.note"}}</p>
+      </div>
+      {{else if eq .Kind "node"}}
+      <div>
+        <label for="f-node" class="ui-label label">{{T "f.node"}}</label>
+        {{if .NodeVersions}}<select id="f-node" name="node" class="ui-input field">{{range .NodeVersions}}<option{{if eq . "22"}} selected{{end}}>{{.}}</option>{{end}}</select>
+        {{else}}<p class="alert-warn mt-1">{{T "new.nonode"}}</p>{{end}}
+      </div>
+      <div class="sm:col-span-2">
+        <label for="f-entry" class="ui-label label">{{T "f.entry"}}</label>
+        <input id="f-entry" name="entry" class="ui-input field" value="server.js">
+      </div>
+      {{else if eq .Kind "python"}}
+      <div class="sm:col-span-2">
+        <label for="f-entry" class="ui-label label">{{T "f.entry"}}</label>
+        <input id="f-entry" name="entry" class="ui-input field" value="app.py">
+        <p class="hint">{{T "ov.python.entry.hint"}}</p>
+      </div>
+      {{else if eq .Kind "proxy"}}
+      <div>
+        <label for="f-up" class="ui-label label">{{T "f.upstream"}}</label>
+        <input id="f-up" name="upstream" class="ui-input field" required placeholder="http://10.0.0.5:8080">
+      </div>
+      {{end}}
+      <div>
+        <label for="f-user" class="ui-label label">{{T "f.user"}}</label>
+        <input id="f-user" name="user" class="ui-input field font-mono" pattern="[a-z_][a-z0-9_-]{0,31}" data-user data-reserved="{{.Reserved}}">
+        <p class="hint">{{T "f.user.hint"}}</p>
+      </div>
+      <div>
+        <label for="f-pass" class="ui-label label">{{T "f.password"}}</label>
+        <input id="f-pass" name="password" class="ui-input field font-mono" minlength="12" maxlength="64" placeholder="{{T "f.password.empty"}}" value="{{.Password}}" data-password>
+        <button type="button" class="link mt-1 text-sm" data-gen-password="f-pass">{{T "f.password.gen"}}</button>
+        <p class="hint">{{T "f.password.hint"}}</p>
+      </div>
+    </div>
+    <div class="mt-6 flex items-center justify-between">
+      <a class="ui-btn btn-secondary" href="/sites/new">{{T "new.back"}}</a>
+      <button class="ui-btn btn-primary px-6">{{T "new.create"}}</button>
+    </div>
+  </form>
+  {{end}}
+</div>
+{{end}}
